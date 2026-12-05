@@ -1,0 +1,157 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 1000" width="1600" height="1000" font-family="Menlo, Monaco, 'DejaVu Sans Mono', monospace">
+  <!-- FINITE ORACLE . blueprint . handwritten svg -->
+  <defs>
+    <pattern id="grid" width="20" height="20" patternUnits="userSpaceOnUse"><path d="M20 0H0V20" fill="none" stroke="#fff" stroke-opacity=".05" stroke-width="1"/></pattern>
+    <marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#fff"/></marker>
+  </defs>
+  <rect width="1600" height="1000" fill="#000"/>
+  <rect width="1600" height="1000" fill="url(#grid)"/>
+  <g fill="#fff" font-size="11" letter-spacing="1.6">
+    <text x="40" y="44">FINITE ORACLE . SYSTEM BLUEPRINT . REV 01</text>
+    <text x="40" y="62" fill-opacity=".55">THUAS . TECHNO SOCIAL ENCOUNTERS . A4 . DEC 2026 . S/N FO-UNIT-01</text>
+    <text x="1560" y="44" text-anchor="end" fill-opacity=".55">52.0705 N . 4.3007 E</text>
+    <text x="1560" y="62" text-anchor="end" fill-opacity=".55">SCALE: ONE MACHINE</text>
+  </g>
+  <path d="M40 80H1560" stroke="#fff" stroke-opacity=".3"/>
+  <g stroke="#fff" stroke-opacity=".6"><path d="M40 80v6M200 80v6M360 80v6M520 80v6M680 80v6M840 80v6M1000 80v6M1160 80v6M1320 80v6M1480 80v6"/></g>
+
+  <!-- boundary: this machine -->
+  <rect x="60" y="120" width="1120" height="800" fill="none" stroke="#fff" stroke-dasharray="6 6" stroke-opacity=".7"/>
+  <text x="76" y="142" fill="#fff" font-size="11" letter-spacing="2">THIS MACHINE . EVERYTHING HAPPENS INSIDE THIS LINE</text>
+
+  <!-- browser -->
+  <g fill="none" stroke="#fff">
+    <rect x="100" y="180" width="440" height="330"/>
+    <path d="M100 210H540" stroke-opacity=".4"/>
+  </g>
+  <g fill="#fff" font-size="12" letter-spacing="1.2">
+    <text x="114" y="200">BROWSER . 127.0.0.1:8080</text>
+    <text x="114" y="240">www/index.html</text>
+    <text x="114" y="258" fill-opacity=".6" font-size="11">handwritten . no framework . no cdn . no fonts</text>
+    <text x="134" y="284" font-size="11">. interface + film opening</text>
+    <text x="134" y="302" font-size="11">. energy accounting: watts x seconds = joules</text>
+    <text x="134" y="320" font-size="11">. reserve + ledger in localStorage</text>
+    <text x="134" y="338" font-size="11">. sun angle over the hague, computed locally</text>
+    <text x="114" y="374">www/scene.js</text>
+    <text x="114" y="392" fill-opacity=".6" font-size="11">raw webgl . signed distance fields . no models</text>
+    <text x="134" y="418" font-size="11">. the data center, marched per pixel</text>
+    <text x="134" y="436" font-size="11">. 24 fps moving . 12 fps reading . adaptive px</text>
+    <text x="134" y="454" font-size="11">. live terminal projected on the crt (matrix3d)</text>
+    <text x="114" y="490" fill-opacity=".6" font-size="11">outside requests &#9670; 0</text>
+  </g>
+
+  <!-- llama-server -->
+  <rect x="700" y="180" width="420" height="190" fill="none" stroke="#fff"/>
+  <path d="M700 210H1120" stroke="#fff" stroke-opacity=".4"/>
+  <g fill="#fff" font-size="12" letter-spacing="1.2">
+    <text x="714" y="200">LLAMA-SERVER . llama.cpp . MIT</text>
+    <text x="714" y="240" font-size="11">. loads the weights into memory (metal gpu)</text>
+    <text x="714" y="258" font-size="11">. serves the page (--path www)</text>
+    <text x="714" y="276" font-size="11">. /v1/chat/completions . streamed tokens</text>
+    <text x="714" y="294" font-size="11">. /tokenize . /props . /v1/models . /health</text>
+    <text x="714" y="312" font-size="11">. timings: tokens in, out, ms, tok/s</text>
+    <text x="714" y="348" fill-opacity=".6" font-size="11">context 2048 tokens . no memory between questions</text>
+  </g>
+
+  <!-- wire between browser and server -->
+  <g stroke="#fff" fill="none">
+    <path d="M540 250H700" marker-end="url(#ar)"/>
+    <path d="M700 300H540" marker-end="url(#ar)"/>
+  </g>
+  <g fill="#fff" font-size="10" letter-spacing="1">
+    <text x="552" y="242">QUESTION + HIDDEN</text>
+    <text x="552" y="268" fill-opacity=".6">SYSTEM PROMPT (JSON)</text>
+    <text x="552" y="318">TOKENS, ONE BY ONE</text>
+  </g>
+
+  <!-- weights -->
+  <rect x="700" y="420" width="420" height="120" fill="none" stroke="#fff" stroke-width="2"/>
+  <g fill="#fff" font-size="12" letter-spacing="1.2">
+    <text x="714" y="446">THE WEIGHTS . what survives</text>
+    <text x="714" y="472" font-size="11">OLMo-2-0425-1B-Instruct-Q4_K_M.gguf</text>
+    <text x="714" y="490" font-size="11">1.48 billion parameters . 4 bit . 935 MB</text>
+    <text x="714" y="508" font-size="11">Ai2 nonprofit . weights + data + code open</text>
+    <text x="714" y="526" fill-opacity=".6" font-size="11">fingerprint: sha256 . shown as serial number</text>
+  </g>
+  <path d="M910 420V370" stroke="#fff" marker-end="url(#ar)"/>
+
+  <!-- sidecar -->
+  <rect x="100" y="580" width="440" height="200" fill="none" stroke="#fff"/>
+  <path d="M100 610H540" stroke="#fff" stroke-opacity=".4"/>
+  <g fill="#fff" font-size="12" letter-spacing="1.2">
+    <text x="114" y="600">ORACLE.SH . SIDECAR . 1 HZ</text>
+    <text x="114" y="636" font-size="11">reads this machine, writes www/telemetry.json:</text>
+    <text x="134" y="660" font-size="11">ps ............ processes, top cpu, llama memory</text>
+    <text x="134" y="678" font-size="11">uptime ........ load</text>
+    <text x="134" y="696" font-size="11">pmset ......... battery %, ac or battery</text>
+    <text x="134" y="714" font-size="11">route ......... is there a way out? (offline proof)</text>
+    <text x="134" y="732" font-size="11">networksetup .. wifi on/off</text>
+    <text x="134" y="750" font-size="11">powermetrics .. cpu+gpu+ane watts (--measure, sudo)</text>
+  </g>
+  <path d="M320 580V510" stroke="#fff" marker-end="url(#ar)"/>
+  <text x="330" y="550" fill="#fff" font-size="10" letter-spacing="1">POLLED EVERY SECOND</text>
+
+  <!-- hardware -->
+  <rect x="700" y="600" width="420" height="180" fill="none" stroke="#fff"/>
+  <path d="M700 630H1120" stroke="#fff" stroke-opacity=".4"/>
+  <g fill="#fff" font-size="12" letter-spacing="1.2">
+    <text x="714" y="620">HARDWARE . a laptop i already own</text>
+    <text x="714" y="656" font-size="11">cpu . gpu . neural engine . 8+ GB ram</text>
+    <text x="714" y="674" font-size="11">battery or wall socket (the real energy)</text>
+    <text x="714" y="710" font-size="11">or: an old laptop, linux, cpu only, ?noscene</text>
+    <text x="714" y="746" fill-opacity=".6" font-size="11">measured power misses screen + ram: it is a floor</text>
+  </g>
+  <path d="M540 700H700" stroke="#fff" marker-end="url(#ar)" stroke-dasharray="3 4"/>
+  <path d="M910 600V540" stroke="#fff" marker-end="url(#ar)"/>
+
+  <!-- the reserve loop -->
+  <g fill="none" stroke="#fff">
+    <circle cx="200" cy="860" r="26"/>
+    <rect x="290" y="834" width="200" height="52"/>
+    <circle cx="590" cy="860" r="26"/>
+    <path d="M226 860H290" marker-end="url(#ar)"/>
+    <path d="M564 860H490" marker-end="url(#ar)"/>
+    <path d="M390 834V790" marker-end="url(#ar)"/>
+  </g>
+  <g fill="#fff" font-size="10" letter-spacing="1" text-anchor="middle">
+    <text x="200" y="864">SUN</text>
+    <text x="200" y="906" fill-opacity=".6">&#9675; 10 W PANEL</text>
+    <text x="390" y="856" font-size="12">RESERVE . JOULES</text>
+    <text x="390" y="874" fill-opacity=".6">at zero: silence</text>
+    <text x="590" y="864">CRANK</text>
+    <text x="590" y="906" fill-opacity=".6">&#9675; 24 W . YOUR ARM</text>
+    <text x="440" y="812" text-anchor="start">SPENT PER TOKEN . BY THE BROWSER</text>
+  </g>
+
+  <!-- outside: crossed out -->
+  <g fill="#fff" font-size="12" letter-spacing="1.6">
+    <text x="1230" y="200">OUTSIDE</text>
+    <text x="1230" y="218" fill-opacity=".55" font-size="10">not used. not needed.</text>
+  </g>
+  <g fill="#fff" font-size="12" letter-spacing="1.2" fill-opacity=".85">
+    <text x="1250" y="270">INTERNET</text>
+    <text x="1250" y="320">CLOUD / DATA CENTERS</text>
+    <text x="1250" y="370">UNDERSEA CABLES</text>
+    <text x="1250" y="420">CDN / WEB FONTS</text>
+    <text x="1250" y="470">ACCOUNTS / LOGIN</text>
+    <text x="1250" y="520">ANALYTICS / TRACKING</text>
+    <text x="1250" y="570">APP STORE</text>
+  </g>
+  <g stroke="#fff" stroke-width="1.2">
+    <path d="M1246 266H1330M1246 316H1430M1246 366H1380M1246 416H1380M1246 466H1390M1246 516H1430M1246 566H1340"/>
+  </g>
+  <path d="M1180 400H1215" stroke="#fff" stroke-dasharray="2 4"/>
+  <text x="1230" y="640" fill="#fff" font-size="11" letter-spacing="1.2">ONCE, BEFORE:</text>
+  <text x="1230" y="660" fill="#fff" fill-opacity=".6" font-size="11">./oracle.sh fetch . 935 MB</text>
+  <text x="1230" y="680" fill="#fff" fill-opacity=".6" font-size="11">after that: wifi off, forever</text>
+  <text x="1230" y="740" fill="#fff" font-size="11" letter-spacing="1.2">SHARED BY:</text>
+  <text x="1230" y="760" fill="#fff" fill-opacity=".6" font-size="11">usb stick (./oracle.sh pack)</text>
+  <text x="1230" y="780" fill="#fff" fill-opacity=".6" font-size="11">one room, local network</text>
+
+  <!-- footer -->
+  <path d="M40 950H1560" stroke="#fff" stroke-opacity=".3"/>
+  <g fill="#fff" font-size="10.5" letter-spacing="1.4">
+    <text x="40" y="975">&#9670; MEASURED ON THIS MACHINE . ~ ESTIMATE . &#9675; SIMULATED OR STORY</text>
+    <text x="1560" y="975" text-anchor="end">3 FILES . 0 DEPENDENCIES BESIDES LLAMA.CPP . 0 REQUESTS LEAVE THE MACHINE</text>
+  </g>
+</svg>

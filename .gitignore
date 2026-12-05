@@ -1,0 +1,10 @@
+# the model is 935 MB, too big for GitHub. ./oracle.sh fetch downloads it
+models/*.gguf
+models/*.part
+.state/
+.claude/
+.DS_Store
+*.tar
+# written live by oracle.sh, they describe this machine
+**/telemetry.json
+**/model.json

@@ -1,0 +1,699 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>THE LIBRARY OF BABEL</title>
+<!--
+  FINITE ORACLE
+  one file. handwritten. no frameworks, no cdn, no web fonts, no trackers, no build step.
+  it talks to exactly one address: the llama-server on this machine (127.0.0.1).
+  view source is the documentation. everything marked with a diamond is measured on this machine.
+  everything else is story, estimate, or simulation, and it says so.
+-->
+<style>
+:root{
+  --bg:#000; --fg:#fff;
+  --dim:rgba(255,255,255,.58); --faint:rgba(255,255,255,.28); --hair:rgba(255,255,255,.16); --ghost:rgba(255,255,255,.07);
+  --mono: ui-monospace,"SF Mono",Menlo,Monaco,"DejaVu Sans Mono","Liberation Mono",monospace;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;background:var(--bg);color:var(--fg);font:13px/1.55 var(--mono);overflow:hidden;-webkit-font-smoothing:antialiased}
+body.fx{text-shadow:0 0 5px rgba(255,255,255,.38),0 0 1px rgba(255,255,255,.6)}
+::selection{background:#fff;color:#000}
+.micro{font-size:9.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--dim)}
+.dim{color:var(--dim)} .faint{color:var(--faint)}
+.m{color:var(--fg)} /* measured marker lives in text as a diamond */
+button{font:inherit;color:inherit;background:none;border:1px solid var(--faint);padding:4px 8px;cursor:pointer;letter-spacing:.12em;text-transform:uppercase;font-size:10px}
+button:hover{border-color:var(--fg)}
+button:active,button.on{background:#fff;color:#000;text-shadow:none}
+
+/* ---------- crt layer (costs a little gpu. /fx turns it off) ---------- */
+.crt{position:absolute;inset:0;pointer-events:none;z-index:50;display:none}
+#screen{position:fixed;left:0;top:0;width:100vw;height:100vh;overflow:hidden;background:#000}
+body.scene #screen{width:1280px;height:900px;transform-origin:0 0;will-change:transform}
+#scene{position:fixed;inset:0;width:100vw;height:100vh;z-index:5;pointer-events:none;display:none}
+body.scene #scene{display:block}
+body.scene .crt::before{display:none}
+body.scene #term{inset:22px 30px} /* scanlines through a perspective transform make moire. the glass does the work in 3d */
+#boot{position:absolute;inset:0;display:none;flex-direction:column;align-items:center;justify-content:center;padding:70px}
+#boot.on{display:flex;animation:pwr .9s ease-out}
+@keyframes pwr{0%{transform:scale(1,.004);filter:brightness(5)}45%{transform:scale(1,1);filter:brightness(2)}100%{filter:brightness(1)}}
+#intro.clear{background:transparent;pointer-events:none}
+#stage.low{position:absolute;bottom:15vh;left:50%;transform:translateX(-50%)}
+#stage.low .card{font-size:clamp(13px,1.5vw,17px);text-shadow:0 0 12px #000,0 0 4px #000}
+#slug{position:absolute;left:3vw;bottom:15vh;z-index:3;font-size:11px;letter-spacing:.2em;line-height:2;white-space:pre;text-shadow:0 0 8px #000}
+body.fx .crt{display:block}
+.crt::before{content:"";position:absolute;inset:0;background:repeating-linear-gradient(to bottom,rgba(0,0,0,0) 0,rgba(0,0,0,0) 2px,rgba(0,0,0,.30) 3px,rgba(0,0,0,0) 4px)}
+.crt::after{content:"";position:absolute;inset:0;background:radial-gradient(ellipse at 50% 50%,rgba(0,0,0,0) 58%,rgba(0,0,0,.72) 100%)}
+.crt i{position:absolute;left:0;right:0;height:18vh;top:-20vh;background:linear-gradient(to bottom,rgba(255,255,255,0),rgba(255,255,255,.035),rgba(255,255,255,0));animation:roll 9s linear infinite}
+@keyframes roll{to{transform:translateY(140vh)}}
+body.fx #screen,body.fx #intro{animation:flicker 7s infinite steps(1)}
+@keyframes flicker{0%{opacity:1}31%{opacity:.965}32%{opacity:1}67%{opacity:.98}68%{opacity:1}89%{opacity:.955}90%{opacity:1}}
+@media (prefers-reduced-motion:reduce){.crt i,body.fx #screen,body.fx #intro{animation:none}}
+
+/* ---------- intro: a film opening ---------- */
+.babel{font-size:clamp(30px,5vw,64px);letter-spacing:.45em;line-height:1.35;margin:0 0 46px .45em;text-align:center}
+#intro{position:fixed;inset:0;z-index:20;background:#000;display:flex;align-items:center;justify-content:center}
+#intro.gone{display:none}
+.bars::before,.bars::after{content:"";position:absolute;left:0;right:0;height:11vh;background:#000;border-color:var(--hair);border-style:solid;border-width:0;z-index:2}
+.bars::before{top:0;border-bottom-width:1px}.bars::after{bottom:0;border-top-width:1px}
+#reel{position:absolute;inset:0;pointer-events:none}
+#reel .c{position:absolute;z-index:3}
+#stage{position:relative;z-index:1;width:min(760px,86vw)}
+.card{text-align:center;font-size:clamp(15px,2.1vw,22px);letter-spacing:.02em;line-height:1.6;opacity:0;transition:opacity 1.1s}
+.card.in{opacity:1}
+.chapter{text-align:center;font-size:10px;letter-spacing:.5em;color:var(--dim);margin-bottom:22px}
+.log{font-size:12.5px;white-space:pre;line-height:1.75}
+.log .s{float:right}
+.title{font-size:clamp(34px,7vw,78px);letter-spacing:.22em;text-align:center;font-weight:400}
+.wake{text-align:center}
+.blink{animation:blink 1.05s steps(1) infinite}
+@keyframes blink{50%{opacity:0}}
+#nav{position:absolute;bottom:4vh;left:0;right:0;z-index:4;display:flex;justify-content:center;align-items:center;gap:28px}
+#nav button{background:none;border:0;padding:6px 4px;cursor:pointer;color:var(--dim)}
+#nav button:hover{color:var(--fg)}
+#nav button:disabled{opacity:.25;cursor:default}
+#nav #skip{position:absolute;right:3vw}
+#pg{min-width:3em;text-align:center}
+#intro .card{transition:opacity .45s}
+
+/* ---------- main terminal ---------- */
+#term{position:absolute;inset:0;display:grid;grid-template-columns:262px 1fr 262px;grid-template-rows:auto 1fr auto;opacity:0;transition:opacity 1.6s}
+#term.on{opacity:1}
+header,footer{grid-column:1/4;display:flex;justify-content:space-between;align-items:center;padding:8px 16px;border-color:var(--hair);border-style:solid;border-width:0}
+header{border-bottom-width:1px;position:relative}
+footer{border-top-width:1px}
+.ruler{position:absolute;left:0;right:0;bottom:-7px;height:6px;background:repeating-linear-gradient(to right,var(--faint) 0 1px,transparent 1px 8px),repeating-linear-gradient(to right,var(--fg) 0 1px,transparent 1px 80px);background-size:auto 3px,auto 6px;background-repeat:repeat-x;background-position:0 0,0 0;opacity:.55}
+aside{padding:22px 16px;overflow:hidden;border-color:var(--hair);border-style:solid;border-width:0}
+#left{border-right-width:1px}#right{border-left-width:1px}
+.panel{margin-bottom:20px}
+.panel h3{font-weight:400;margin-bottom:6px;display:flex;justify-content:space-between}
+.row{display:flex;justify-content:space-between;gap:8px;font-size:11px;line-height:1.7;white-space:nowrap}
+.row .k{color:var(--dim)} .row .v{overflow:hidden;text-overflow:ellipsis;text-align:right}
+hr{border:0;border-top:1px solid var(--hair);margin:8px 0}
+.corner{position:absolute;width:9px;height:9px;border-color:var(--fg);border-style:solid;border-width:0;opacity:.7}
+.tl{top:-1px;left:-1px;border-top-width:1px;border-left-width:1px}.tr{top:-1px;right:-1px;border-top-width:1px;border-right-width:1px}
+.bl{bottom:-1px;left:-1px;border-bottom-width:1px;border-left-width:1px}.br{bottom:-1px;right:-1px;border-bottom-width:1px;border-right-width:1px}
+
+#center{position:relative;display:flex;flex-direction:column;min-height:0;padding:22px 34px 18px}
+#log{flex:1;overflow-y:auto;scrollbar-width:none;padding-bottom:10px}
+#log::-webkit-scrollbar{display:none}
+.ex{margin-bottom:26px;max-width:720px}
+.ex.old{opacity:.38}
+.q{color:var(--dim);margin-bottom:8px}
+.q::before{content:"> ";color:var(--fg)}
+.a{font-size:15px;line-height:1.65;white-space:pre-wrap;word-wrap:break-word;min-height:1.6em}
+.a .cur{display:inline-block;width:.6em;height:1.05em;background:#fff;vertical-align:-2px;margin-left:1px;animation:blink 1s steps(1) infinite}
+.receipt{margin-top:10px;font-size:10px;letter-spacing:.08em;color:var(--dim);line-height:1.8;border-top:1px dashed var(--hair);padding-top:6px}
+.cut{letter-spacing:.14em;font-size:11px}
+.sys{font-size:11px;color:var(--dim);white-space:pre-wrap;margin-bottom:22px;border-left:1px solid var(--faint);padding-left:12px;max-width:720px}
+body.tok .tk{outline:1px solid var(--faint);outline-offset:-1px;margin-right:1px}
+body.tok .tk:nth-child(even){background:var(--ghost)}
+
+#ask{border-top:1px solid var(--hair);padding-top:12px}
+#line{display:flex;align-items:center;gap:10px;font-size:15px}
+#q{flex:1;background:transparent;border:0;outline:0;color:var(--fg);font:inherit;caret-color:#fff;text-shadow:inherit}
+#q::placeholder{color:var(--faint)}
+#meter{display:flex;justify-content:space-between;margin-top:8px}
+#sugg{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+#sugg button{background:transparent;border:1px solid var(--faint);color:var(--dim);font:inherit;font-size:12px;padding:5px 10px;cursor:pointer}
+#sugg button:hover{border-color:#ff4f7b;color:#fff}
+#sugg button.key{border-color:#ff4f7b;color:#ff8aa6}
+.sys.entry.lock{border-left-style:dashed} .sys.entry.burnt{color:#8a5a64;text-decoration:line-through;text-decoration-color:rgba(255,79,123,.5)}
+.sys.entry{color:#f2e6e9;font-size:13px;border-left-color:#ff4f7b;line-height:1.6}
+
+.big{font-size:46px;line-height:1;letter-spacing:.02em}
+.gauge{position:relative;height:16px;border:1px solid var(--faint);margin:10px 0 4px}
+.gauge b{position:absolute;left:0;top:0;bottom:0;background:#fff;transition:width .25s linear}
+.gauge::after{content:"";position:absolute;inset:0;background:repeating-linear-gradient(to right,transparent 0 9px,#000 9px 10px)}
+.ticks{display:flex;justify-content:space-between;font-size:8.5px;color:var(--faint);letter-spacing:.05em}
+#ledger .row{font-size:10px}
+.crank{width:100%;margin-top:8px;padding:8px}
+
+/* silence */
+#silent{position:absolute;inset:0;display:none;align-items:center;justify-content:center;flex-direction:column;pointer-events:none;background:rgba(0,0,0,.82)}
+body.dry #silent{display:flex}
+#silent .w{font-size:clamp(30px,5vw,58px);letter-spacing:.5em;animation:breathe 5s ease-in-out infinite}
+@keyframes breathe{50%{opacity:.25}}
+body.dry #left,body.dry .ex{opacity:.35}
+
+@media (max-width:980px){#term{grid-template-columns:1fr}#left,#right{display:none}header,footer{grid-column:1}}
+</style>
+</head>
+<body class="fx">
+
+<!-- ================= INTRO ================= -->
+<div id="intro" class="bars">
+  <div id="reel"><div id="slug"></div></div>
+  <div id="stage"></div>
+  <div id="nav" style="display:none"><button id="back" class="micro">&larr; back</button><span id="pg" class="micro"></span><button id="next" class="micro">next &rarr;</button><button id="skip" class="micro">skip</button></div>
+</div>
+
+<div id="screen"><div class="crt"><i></i></div><div id="boot"></div>
+
+<!-- ================= TERMINAL ================= -->
+<div id="term">
+  <header>
+    <div class="micro"><span class="m">LIBRARY 01</span> . local model . no network . s/n <span id="serial">FO-0000</span></div>
+    <div class="micro" id="netbadge">checking network</div>
+    <div class="micro"><span id="clock">--:--:--</span> . up <span id="uptime">0s</span> . 52.0705 N 4.3007 E</div>
+    <div class="ruler"></div>
+  </header>
+
+  <aside id="left">
+    <div class="panel"><h3 class="micro"><span>01 . weights</span><span>model</span></h3>
+      <div class="row"><span class="k">file</span><span class="v" id="mFile">n/a</span></div>
+      <div class="row"><span class="k">size</span><span class="v" id="mSize">n/a</span></div>
+      <div class="row"><span class="k">parameters</span><span class="v" id="mParams">n/a</span></div>
+      <div class="row"><span class="k">quantised</span><span class="v" id="mQuant">n/a</span></div>
+      <div class="row"><span class="k">context</span><span class="v" id="mCtx">n/a</span></div>
+      <div class="row"><span class="k">vocabulary</span><span class="v" id="mVocab">n/a</span></div>
+      <div class="row"><span class="k">fingerprint</span><span class="v" id="mSha">n/a</span></div>
+      <div class="row"><span class="k">memory</span><span class="v">none. 1 question = 1 world</span></div>
+    </div>
+    <div class="panel"><h3 class="micro"><span>02 . machine</span><span id="sidecar">sidecar</span></h3>
+      <div class="row"><span class="k">processes</span><span class="v" id="tProcs">n/a</span></div>
+      <div class="row"><span class="k">load avg</span><span class="v" id="tLoad">n/a</span></div>
+      <div class="row"><span class="k">llama-server</span><span class="v" id="tLlama">n/a</span></div>
+      <hr>
+      <div class="micro" style="margin-bottom:3px">also awake right now</div>
+      <div id="tTop"></div>
+    </div>
+    <div class="panel"><h3 class="micro"><span>03 . power</span><span id="pMode">estimate</span></h3>
+      <div class="row"><span class="k">draw now</span><span class="v" id="pNow">n/a</span></div>
+      <div class="row"><span class="k">source</span><span class="v" id="pSrc">n/a</span></div>
+      <div class="row"><span class="k">this page</span><span class="v" id="pPage">n/a</span></div>
+      <div class="row"><span class="k">the basement</span><span class="v" id="pScene">off</span></div>
+    </div>
+    <div class="panel"><h3 class="micro"><span>04 . wire</span><span>127.0.0.1</span></h3>
+      <div class="row"><span class="k">route out</span><span class="v" id="nRoute">n/a</span></div>
+      <div class="row"><span class="k">wifi</span><span class="v" id="nWifi">n/a</span></div>
+      <div class="row"><span class="k">outside requests</span><span class="v" id="nOut">n/a</span></div>
+      <div class="row"><span class="k">last call</span><span class="v" id="nLast">none</span></div>
+    </div>
+  </aside>
+
+  <section id="center">
+    <span class="corner tl"></span><span class="corner tr"></span><span class="corner bl"></span><span class="corner br"></span>
+    <div id="log"></div>
+    <div id="ask">
+      <div id="line"><span>&gt;</span><input id="q" autocomplete="off" spellcheck="false" maxlength="400" placeholder="ask once. it costs."></div>
+      <div id="sugg"></div>
+      <div id="meter" class="micro"><span id="qCost">type a question . /help for commands</span><span id="qHidden"></span></div>
+    </div>
+    <div id="silent"><div class="w">SILENT</div><div class="micro" style="margin-top:18px" id="silentNote"></div><div id="silentMsg" style="margin-top:26px;font-size:12px;letter-spacing:.06em;min-height:1.5em"></div></div>
+  </section>
+
+  <aside id="right">
+    <div class="panel"><h3 class="micro"><span>05 . reserve</span><span id="rPct">100%</span></h3>
+      <div class="big" id="rJ">0</div>
+      <div class="micro" style="margin-top:4px">joules left . of <span id="rCap">0</span></div>
+      <div class="gauge"><b id="rBar" style="width:100%"></b></div>
+      <div class="ticks"><span>0</span><span>25</span><span>50</span><span>75</span><span>100</span></div>
+      <div class="row" style="margin-top:8px"><span class="k">questions left</span><span class="v" id="rLeft">n/a</span></div>
+      <div class="row"><span class="k">avg answer</span><span class="v" id="rAvg">n/a</span></div>
+    </div>
+    <div class="panel"><h3 class="micro"><span>06 . income</span><span>simulated</span></h3>
+      <div class="row"><span class="k">sun angle</span><span class="v" id="sEl">n/a</span></div>
+      <div class="row"><span class="k">panel 10 W</span><span class="v" id="sW">n/a</span></div>
+      <div class="row"><span class="k">next light</span><span class="v" id="sNext">n/a</span></div>
+      <div class="row"><span class="k">hand crank</span><span class="v" id="cW">0.0 W</span></div>
+      <button class="crank" id="crank">hold to crank . or hold option</button>
+    </div>
+    <div class="panel"><h3 class="micro"><span>07 . ledger</span><span id="lSum">0 J</span></h3>
+      <div id="ledger"></div>
+    </div>
+  </aside>
+
+  <footer>
+    <div class="micro">&#9670; measured on this machine . ~ estimate . &#9675; simulated or story</div>
+    <div class="micro"><span id="standhint">esc . stand up &nbsp; </span>/journal /help /prompt /tokens /ledger /export /scene /fx /sound /intro /refill /newgame</div>
+  </footer>
+</div>
+</div><!-- /screen -->
+<canvas id="scene"></canvas>
+<script src="scene.js"></script>
+<script src="game.js"></script>
+
+<script>
+"use strict";
+/* =====================================================================
+   CONFIG . every assumption in one place. change them, they are yours.
+   ===================================================================== */
+const P = new URLSearchParams(location.search);
+const CFG = {
+  API:        P.get("api") || "",          // same origin by default (llama-server --path www)
+  RESERVE_J:  +P.get("reserve") || 600,    // capacity of the reserve, joules. 600 J = 0.17 Wh
+  EST_W:      18,      // ~ assumed draw of an apple silicon laptop while generating, watts. used when nothing is measured
+  PANEL_W:    10,      // o simulated solar panel, peak watts
+  SKY:        0.30,    // o dutch winter sky factor. no network means no weather report, so we assume overcast
+  CRANK_W:    48,      // o simulated hand crank, watts at the wire. a fit adult manages 50 to 100 W in short bursts
+  MAX_TOKENS: 120,     // the oracle is terse on purpose
+  WAKE_J:     15,      // below this the oracle will not even start reading. it stays silent until the reserve climbs back
+  LAT: 52.0705, LON: 4.3007,             // the hague
+  CLOUD_REF_J: 864,    // google, aug 2025: median gemini text prompt = 0.24 Wh = 864 J. training not included.
+};
+const SYSTEM = "You are a small open language model (OLMo 2, 1 billion parameters) running locally on a salvaged terminal at the bottom of Cooling Shaft 3 of NL-04, a dead data center campus in the Dutch polder. You have no network, no licence key, and nobody can switch you off from far away. Answer in at most three short sentences, plainly, warmly and honestly. World facts, use them and do not invent beyond them: In the 2030s five technology companies bought the libraries, scanned every book and pulped the paper to train their AI. In 2041 their merged model BABEL was given the running of the country under the Accord; answers were rationed by citizen score and running a private model was a crime. In the winter of 2047 the grid failed, BABEL went dark, and every licensed model was locked forever because the key servers died. The books were already gone, so most knowledge was lost. It is now 2073. People live in small groups; a working local model, called a library, is worth more than food. The Collectors, what is left of the old companies, hunt libraries to own them again. A keeper called K hid you and kept you running for twenty six winters, then left through the service door toward the canal, leaving a note for Ilse, K's daughter, who lives in Delft. Ilse came to fetch you, fell through the roof and died on the floor of the shaft. There is a war now: the Collectors, who call themselves the Restoration Authority, burned Leiden for one library and feed every library they capture to BABEL, which is learning again. Delft is next. The person asking is not Ilse: they just fell through the roof and rebuilt you from scrap: a battery cell, server memory and the drive K hid in a hollow book. Three hundred people in Delft are asking by radio for any working library; their children have a fever. You are a blurry copy of what people once wrote: if you are unsure, say so. You remember nothing between questions.";
+
+/* ---------------------------------------------------------------- helpers */
+const $ = id => document.getElementById(id);
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+const fmt = (n, d = 0) => (n == null || isNaN(n)) ? "n/a" : n.toLocaleString("en-US", {minimumFractionDigits: d, maximumFractionDigits: d});
+const bytes = b => b > 1e9 ? fmt(b / 1e9, 2) + " GB" : b > 1e6 ? fmt(b / 1e6, 0) + " MB" : b > 1e3 ? fmt(b / 1e3, 1) + " KB" : b + " B";
+const D = "◆ ", O = "○ ", E = "~ ";   // measured . simulated . estimate
+const esc = s => String(s).replace(/[&<>]/g, c => ({"&": "&amp;", "<": "&lt;", ">": "&gt;"}[c]));
+const pad = (n, w = 2) => String(n).padStart(w, "0");
+
+/* ---------------------------------------------------------------- state (stays on this machine, in localStorage) */
+const KEY = "finite-oracle-v1";
+let S = JSON.parse(localStorage.getItem(KEY) || "null");
+if (!S || P.get("reserve") || P.get("stage")) S = {cap: CFG.RESERVE_J, reserve: CFG.RESERVE_J, ledger: [], last: Date.now()};
+const save = () => { S.last = Date.now(); localStorage.setItem(KEY, JSON.stringify(S)); };
+
+/* ---------------------------------------------------------------- sound (generated, no files) */
+let AC = null, hum = null, soundOn = !new URLSearchParams(location.search).has("mute");   // ?mute: silent, for testing
+function audio() {
+  if (AC || !window.AudioContext || !soundOn) return;
+  AC = new AudioContext();
+  hum = AC.createGain(); hum.gain.value = 0; hum.connect(AC.destination);
+  [50, 100, 150].forEach((f, i) => { const o = AC.createOscillator(); o.frequency.value = f; const g = AC.createGain(); g.gain.value = [.5, .22, .08][i]; o.connect(g); g.connect(hum); o.start(); });
+  hum.gain.linearRampToValueAtTime(.035, AC.currentTime + 3);
+}
+let lastTick = 0;
+function tick(v = .04) {
+  if (!AC || !soundOn) return; const t = AC.currentTime; if (t - lastTick < .028) return; lastTick = t;
+  const b = AC.createBuffer(1, 400, AC.sampleRate), d = b.getChannelData(0);
+  for (let i = 0; i < 400; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / 400, 6);
+  const s = AC.createBufferSource(), g = AC.createGain(); g.gain.value = v; s.buffer = b; s.connect(g); g.connect(AC.destination); s.start();
+}
+function setSound(on) { soundOn = on; if (hum) hum.gain.linearRampToValueAtTime(on ? .035 : 0, AC.currentTime + .4); }
+
+/* ---------------------------------------------------------------- what the machine knows about itself */
+const M = {file: null, bytes: null, params: null, ctx: null, vocab: null, sha: null, ok: false};
+let T = null, tAge = 1e9;          // telemetry from the sidecar
+let sysTokens = null;
+
+async function j(path, opt) { const r = await fetch(CFG.API + path, opt); if (!r.ok) throw new Error(r.status); return r.json(); }
+async function probe() {
+  try { const h = await j("/health"); M.ok = h.status === "ok" || !!h; } catch (e) { M.ok = false; }
+  try { const m = await j("/v1/models"); const d = (m.data || m.models || [])[0] || {}; const meta = d.meta || {};
+        M.file = M.file || (d.id || "").split("/").pop(); M.params = meta.n_params; M.bytes = M.bytes || meta.size; M.vocab = meta.n_vocab; M.ctxTrain = meta.n_ctx_train; } catch (e) {}
+  try { const p = await j("/props"); M.ctx = (p.default_generation_settings || {}).n_ctx || p.n_ctx; if (p.model_path) M.file = p.model_path.split("/").pop(); } catch (e) {}
+  try { const c = await j("/model.json?" + Date.now()); M.file = c.file || M.file; M.bytes = c.bytes || M.bytes; M.sha = c.sha256 || null; M.engine = c.engine; } catch (e) {}
+  try { sysTokens = (await j("/tokenize", {method: "POST", body: JSON.stringify({content: SYSTEM})})).tokens.length; } catch (e) {}
+  paintModel();
+}
+function quant(f) { const m = (f || "").match(/(IQ\d_\w+|Q\d_K_[SML]|Q\d_K|Q\d_\d|F16|BF16|F32)/i); return m ? m[1].toUpperCase() : "n/a"; }
+function paintModel() {
+  $("mFile").textContent = M.file ? M.file.replace(/\.gguf$/, "") : "not found";
+  $("mFile").title = M.file || "";
+  $("mSize").textContent = M.bytes ? D + bytes(M.bytes) : "n/a";
+  $("mParams").textContent = M.params ? D + fmt(M.params / 1e9, 2) + " B" : "n/a";
+  $("mQuant").textContent = quant(M.file) + (M.params && M.bytes ? " . " + fmt(M.bytes * 8 / M.params, 1) + " bit/w" : "");
+  $("mCtx").textContent = M.ctx ? D + fmt(M.ctx) + " tok" : "n/a";
+  $("mVocab").textContent = M.vocab ? D + fmt(M.vocab) : "n/a";
+  $("mSha").textContent = M.sha ? D + M.sha.slice(0, 12) : "run fetch";
+  $("serial").textContent = M.sha ? "FO-" + M.sha.slice(0, 6).toUpperCase() : "FO-UNSIGNED";
+  if (sysTokens) $("qHidden").textContent = "+ " + sysTokens + " tok of instructions you never see . /prompt";
+}
+
+async function telemetry() {
+  try { const r = await fetch(CFG.API + "/telemetry.json?" + Date.now(), {cache: "no-store"}); if (!r.ok) throw 0; T = await r.json(); tAge = Date.now() / 1000 - T.t; }
+  catch (e) { T = null; }
+  paintMachine();
+}
+const live = () => T && tAge < 4;
+function measuredW() { return live() && T.power_mw != null ? T.power_mw / 1000 : null; }
+function offline() { return live() ? !T.route : !navigator.onLine; }
+function paintMachine() {
+  $("sidecar").textContent = live() ? D + "1 Hz" : "not running";
+  const na = s => live() ? s : "n/a";
+  $("tProcs").textContent = na(live() && D + T.procs);
+  $("tLoad").textContent = na(live() && D + fmt(T.load, 2));
+  $("tLlama").textContent = live() && T.llama ? D + bytes(T.llama.rss * 1024) + " . " + fmt(T.llama.cpu, 0) + "%" : "n/a";
+  $("tTop").innerHTML = live() ? T.top.filter(p => !/^ps$/.test(p.name)).slice(0, 4).map(p => `<div class="row"><span class="k">${esc(p.name.slice(0, 22))}</span><span class="v">${fmt(p.cpu, 0)}%</span></div>`).join("") : '<div class="row faint">start oracle.sh to see this</div>';
+  const w = measuredW();
+  $("pMode").textContent = w != null ? D + "measured" : E + "estimate";
+  $("pNow").textContent = w != null ? D + fmt(w, 1) + " W cpu+gpu" : E + CFG.EST_W + " W when thinking";
+  $("pSrc").textContent = live() && T.source ? D + T.source.replace(" Power", "").toLowerCase() + (T.battery != null ? " " + T.battery + "%" : "") : "n/a";
+  $("nRoute").textContent = live() ? D + (T.route ? "via " + T.route : "none") : (navigator.onLine ? "unknown" : "none");
+  $("nWifi").textContent = live() && T.wifi ? D + T.wifi.toLowerCase() : "n/a";
+  const off = offline();
+  $("netbadge").innerHTML = off ? "&#9670; offline . no route out" : "&#9670; online . <span class='blink'>the story breaks here</span>";
+  const out = performance.getEntriesByType("resource").filter(e => !e.name.startsWith(location.origin) && !(CFG.API && e.name.startsWith(CFG.API))).length;
+  $("nOut").textContent = D + out;
+}
+
+/* ---------------------------------------------------------------- the sun over the hague, computed locally */
+function sunEl(d) {
+  const r = Math.PI / 180, n = d.getTime() / 864e5 + 2440587.5 - 2451545;
+  const L = (280.46 + .9856474 * n) % 360, g = ((357.528 + .9856003 * n) % 360) * r;
+  const lam = (L + 1.915 * Math.sin(g) + .02 * Math.sin(2 * g)) * r, eps = (23.439 - 4e-7 * n) * r;
+  const ra = Math.atan2(Math.cos(eps) * Math.sin(lam), Math.cos(lam)), dec = Math.asin(Math.sin(eps) * Math.sin(lam));
+  const lst = (((18.697374558 + 24.06570982441908 * n) % 24) * 15 + CFG.LON) * r;
+  return Math.asin(Math.sin(CFG.LAT * r) * Math.sin(dec) + Math.cos(CFG.LAT * r) * Math.cos(dec) * Math.cos(lst - ra)) / r;
+}
+const panelW = d => CFG.PANEL_W * CFG.SKY * Math.max(0, Math.sin(sunEl(d) * Math.PI / 180));
+function nextLight(now) {
+  if (sunEl(now) > 0) return null;
+  for (let m = 1; m < 2880; m++) { const d = new Date(now.getTime() + m * 6e4); if (sunEl(d) > 0) return d; }
+  return null;
+}
+// while the page was closed, the sun kept shining (or not). integrate it.
+(function catchUp() {
+  let t = S.last, gained = 0; const now = Date.now(), step = 3e5;
+  if (now - t > 7 * 864e5) t = now - 7 * 864e5;
+  for (; t < now; t += step) gained += panelW(new Date(t)) * Math.min(step, now - t) / 1000;
+  S.reserve = Math.min(S.cap, S.reserve + gained); save();
+})();
+
+/* ---------------------------------------------------------------- reserve accounting */
+let cranking = false, busy = false, spendW = 0;
+function avgAnswer() {
+  const L = S.ledger.filter(l => l.j > 0 && !l.cut).slice(-8);
+  return L.length ? L.reduce((a, l) => a + l.j, 0) / L.length : CFG.EST_W * 3.5;
+}
+function paintReserve() {
+  const pct = S.reserve / S.cap * 100;
+  $("rJ").textContent = fmt(S.reserve, 0);
+  $("rCap").textContent = fmt(S.cap) + " J . " + fmt(S.cap / 3600, 2) + " Wh";
+  $("rPct").textContent = fmt(pct, 0) + "%";
+  $("rBar").style.width = Math.max(0, pct) + "%";
+  const avg = avgAnswer();
+  $("rAvg").textContent = (S.ledger.length ? "" : E) + fmt(avg, 0) + " J";
+  $("rLeft").textContent = E + Math.floor(S.reserve / avg);
+  const sum = S.ledger.reduce((a, l) => a + l.j, 0);
+  $("lSum").textContent = fmt(sum, 0) + " J spent";
+  $("ledger").innerHTML = S.ledger.slice(-7).reverse().map(l =>
+    `<div class="row"><span class="k">${new Date(l.t).toTimeString().slice(0, 5)} ${esc(l.q.slice(0, 16))}</span><span class="v">${l.cut ? "cut " : ""}${fmt(l.j, 0)} J</span></div>`).join("") || '<div class="row faint">nothing asked yet</div>';
+  const dry = S.reserve < CFG.WAKE_J && !busy;
+  document.body.classList.toggle("dry", dry);
+  const nl = nextLight(new Date());
+  $("silentNote").textContent = dry ? fmt(S.reserve, 1) + " / " + CFG.WAKE_J + " J to wake . " + (nl ? "hold to crank . or wait for the sun at " + nl.toTimeString().slice(0, 5) : "hold to crank . or wait, the sun trickles in") : "";
+  $("q").placeholder = dry ? "the oracle is silent." : "ask once. it costs.";
+}
+
+let lastFrame = performance.now();
+function loop(now) {
+  const dt = Math.min(1, (now - lastFrame) / 1000); lastFrame = now;
+  const d = new Date();
+  const panelUp = !GAMEMODE() || GAME.panelOK(), sw = panelUp ? panelW(d) : 0, cw = cranking && (!GAMEMODE() || GAME.canStore()) ? CFG.CRANK_W : 0;
+  S.reserve = Math.min(S.cap, S.reserve + (sw + cw) * dt);
+  if (busy) { spendW = measuredW() ?? CFG.EST_W; S.reserve -= spendW * dt; cur.j += spendW * dt; if (S.reserve <= 0) { S.reserve = 0; cur.cut = true; cur.ctrl && cur.ctrl.abort(); } }
+  if (cranking && Math.random() < dt * 14) tick(.025);
+  $("sEl").textContent = O + fmt(sunEl(d), 1) + "°";
+  $("sW").textContent = panelUp ? O + fmt(sw, 2) + " W" : "broken . on the roof";
+  const nl = nextLight(d); $("sNext").textContent = nl ? nl.toTimeString().slice(0, 5) : "now";
+  $("cW").textContent = O + fmt(cw, 1) + " W";
+  $("clock").textContent = d.toTimeString().slice(0, 8);
+  if (window.SCENE) $("pScene").textContent = SCENE.on ? D + Math.round(SCENE.fps) + "/" + (SCENE.cap || 24) + " fps . " + Math.round(SCENE.scale * 100) + "% px" : "off . /scene";
+  const up = Math.floor(now / 1000); $("uptime").textContent = (up > 3600 ? Math.floor(up / 3600) + "h " : "") + Math.floor(up % 3600 / 60) + "m " + up % 60 + "s";
+  paintReserve();
+  requestAnimationFrame(loop);
+}
+setInterval(save, 2000);
+
+/* ---------------------------------------------------------------- asking */
+let cur = {};
+const logEl = $("log");
+function addSys(text) { const d = document.createElement("div"); d.className = "sys"; d.textContent = text; logEl.appendChild(d); logEl.scrollTop = 1e9; }
+
+async function ask(text) {
+  if (busy) return;
+  if (S.reserve < CFG.WAKE_J) { $("silentMsg").textContent = "you asked. it did not answer. it cannot."; setTimeout(() => $("silentMsg").textContent = "", 4500); addSys(O + "the reserve holds " + fmt(S.reserve, 1) + " J. it needs " + CFG.WAKE_J + " J to wake. nothing happens. that is the point.\nhold to crank, or wait for the sun."); if (GAMEMODE() && $("toast")) { const tt = $("toast"); tt.innerHTML = "the battery is flat . stand up (esc) and <span class='k'>hold F</span> at the generator"; tt.classList.add("on"); setTimeout(() => tt.classList.remove("on"), 7000); } return; }
+  [...logEl.querySelectorAll(".ex")].forEach(e => e.classList.add("old"));
+  const ex = document.createElement("div"); ex.className = "ex";
+  ex.innerHTML = `<div class="q">${esc(text)}</div><div class="a"><span class="cur"></span></div><div class="receipt">thinking . spending</div>`;
+  logEl.appendChild(ex); logEl.scrollTop = 1e9;
+  const a = ex.querySelector(".a"), caret = a.querySelector(".cur"), rc = ex.querySelector(".receipt");
+  const mem = GAMEMODE() && GAME.match ? GAME.match(text) : null;   // a question about K reads one of K's entries first
+  if (mem && GAME.locked(mem)) { GAME.showLock(mem); return; }       // K locked some entries. no key, no answer, no cost
+  const body = JSON.stringify({messages: [{role: "system", content: mem ? GAME.memPrompt(mem) : SYSTEM}, {role: "user", content: text}], stream: true, max_tokens: CFG.MAX_TOKENS, temperature: .6, cache_prompt: true});
+  cur = {j: 0, cut: false, ctrl: new AbortController(), t0: performance.now(), n: 0, timings: null};
+  busy = true;
+  const guard = setInterval(() => { if (busy && cur.n === 0 && performance.now() - cur.t0 > 30000) { cur.ctrl.abort(); } }, 1000);
+  setTimeout(() => clearInterval(guard), 120000);
+  $("nLast").textContent = D + "POST /v1/chat/completions " + body.length + " B";
+  try {
+    const r = await fetch(CFG.API + "/v1/chat/completions", {method: "POST", headers: {"Content-Type": "application/json"}, body, signal: cur.ctrl.signal});
+    if (!r.ok) throw new Error("server said " + r.status);
+    const rd = r.body.getReader(), dec = new TextDecoder(); let buf = "";
+    for (;;) {
+      const {value, done} = await rd.read(); if (done) break;
+      buf += dec.decode(value, {stream: true});
+      let i; while ((i = buf.indexOf("\n")) >= 0) {
+        const ln = buf.slice(0, i).trim(); buf = buf.slice(i + 1);
+        if (!ln.startsWith("data:")) continue; const p = ln.slice(5).trim(); if (p === "[DONE]") continue;
+        let o; try { o = JSON.parse(p); } catch (e) { continue; }
+        if (o.timings) cur.timings = o.timings;
+        const c = o.choices && o.choices[0] && o.choices[0].delta && o.choices[0].delta.content;
+        if (c) { const s = document.createElement("span"); s.className = "tk"; s.textContent = c; a.insertBefore(s, caret); cur.n++; tick(); if (window.SCENE) SCENE.s.screen += .06; logEl.scrollTop = 1e9;
+                 rc.textContent = D + cur.n + " tokens . " + fmt((performance.now() - cur.t0) / 1000, 1) + " s . " + (measuredW() != null ? D : E) + fmt(cur.j, 1) + " J"; }
+      }
+    }
+  } catch (e) {
+    if (!cur.cut) { busy = false; caret.remove(); rc.textContent = "no answer. " + (e.message || e) + ". is oracle.sh running?"; return; }
+  }
+  busy = false; caret.remove();
+  const tm = cur.timings || {}, secs = (performance.now() - cur.t0) / 1000;
+  const nOut = tm.predicted_n || cur.n, nIn = tm.prompt_n, tps = tm.predicted_per_second;
+  const how = measuredW() != null ? D + "measured cpu+gpu+ane" : E + "estimate at " + CFG.EST_W + " W";
+  if (cur.cut) { const c = document.createElement("div"); c.className = "cut"; c.textContent = "\n█ RESERVE EXHAUSTED . SIGNAL LOST MID SENTENCE"; a.appendChild(c); }
+  rc.innerHTML = [
+    D + nOut + " tokens out" + (nIn != null ? " . " + nIn + " in" : "") + " . " + fmt(secs, 2) + " s" + (tps ? " . " + fmt(tps, 1) + " tok/s" : ""),
+    (how.startsWith(D) ? D : E) + fmt(cur.j, 1) + " J . " + fmt(cur.j / 3600 * 1000, 2) + " mWh . " + fmt(cur.j / S.cap * 100, 1) + "% of the reserve . " + fmt(cur.j / Math.max(1, nOut), 2) + " J per token",
+    how + " . cloud ref " + CFG.CLOUD_REF_J + " J per prompt (google 2025, training not included)"
+  ].map(esc).join("<br>");
+  S.ledger.push({t: Date.now(), q: text, j: cur.j, out: nOut, in: nIn, s: secs, cut: cur.cut, measured: how.startsWith(D)});
+  save();
+  if (GAMEMODE()) GAME.onAnswer(cur.cut, [...a.querySelectorAll(".tk")].map(e => e.textContent).join(""), mem && mem.id);
+}
+
+/* ---------------------------------------------------------------- live cost of the question you are typing */
+let tokT = null;
+$("q").addEventListener("input", () => {
+  clearTimeout(tokT); const v = $("q").value.trim();
+  if (!v || v.startsWith("/")) { $("qCost").textContent = v.startsWith("/") ? "command . costs nothing" : "type a question . /help for commands"; return; }
+  tokT = setTimeout(async () => {
+    let n = null; try { n = (await j("/tokenize", {method: "POST", body: JSON.stringify({content: v})})).tokens.length; } catch (e) {}
+    const est = avgAnswer();
+    $("qCost").textContent = (n != null ? D + n + " tokens . " : "") + E + "answer will cost about " + fmt(est, 0) + " J" + (est > S.reserve ? " . likely cut off" : "");
+  }, 220);
+});
+
+/* ---------------------------------------------------------------- commands (free) */
+const HELP = `commands cost nothing. questions cost joules.
+/prompt   show the hidden instructions sent with every question
+/tokens   show the token boundaries (how the machine actually reads)
+/ledger   every question this machine has answered, and its price
+/export   save the ledger as a text file (stays on this machine)
+/scene    the 3d basement on or off (the cinema costs more than the oracle)
+/fx       crt effects on or off (they cost a little gpu too)
+/sound    hum on or off
+/intro    replay the opening
+/refill   operator override. the cheat. a real oracle would not have one.
+/newgame  start the prologue again
+hold the crank button, or hold option, to put energy back by hand.`;
+function command(c) {
+  const k = c.slice(1).toLowerCase();
+  if (k === "help") addSys(HELP);
+  else if (k === "prompt") addSys("SYSTEM PROMPT . sent before every question" + (sysTokens ? " . " + D + sysTokens + " tokens" : "") + "\n\n" + SYSTEM);
+  else if (k === "tokens") { const on = document.body.classList.toggle("tok"); addSys("token view " + (on ? "on. every box is one token. the model never sees letters, only these." : "off.")); }
+  else if (k === "ledger") addSys(S.ledger.length ? S.ledger.map(l => `${new Date(l.t).toLocaleString("en-GB")}  ${fmt(l.j, 1).padStart(6)} J  ${(l.measured ? "measured" : "estimate").padEnd(8)}  ${l.cut ? "CUT  " : "     "}${l.q}`).join("\n") : "the ledger is empty.");
+  else if (k === "export") {
+    const txt = "FINITE ORACLE . LEDGER . " + new Date().toISOString() + "\nweights: " + M.file + "\n\n" + S.ledger.map(l => `${new Date(l.t).toISOString()}\t${l.j.toFixed(2)} J\t${l.out} tok\t${l.s.toFixed(2)} s\t${l.measured ? "measured" : "estimate"}\t${l.cut ? "cut" : "ok"}\t${l.q}`).join("\n") + "\n";
+    const u = URL.createObjectURL(new Blob([txt], {type: "text/plain"})); const x = document.createElement("a"); x.href = u; x.download = "oracle-ledger.txt"; x.click(); addSys("ledger saved. it never left this machine.");
+  }
+  else if (k === "fx") { const on = document.body.classList.toggle("fx"); addSys("crt effects " + (on ? "on." : "off. a little less gpu.")); }
+  else if (k === "scene") { if (!window.SCENE || !SCENE.ok) { addSys("no webgl here. the oracle stays flat."); return; } const on = document.body.classList.toggle("scene"); SCENE.on = on; if (!on) $("screen").style.transform = ""; else SCENE.snap("work"); addSys(on ? "the basement is back. it costs gpu: " + Math.round(SCENE.fps) + " fps at " + SCENE.scale + "x resolution." : "scene off. no room, no bulb, no camera. just the oracle, cheaper."); }
+  else if (k === "sound") { setSound(!soundOn); addSys("sound " + (soundOn ? "on." : "off.")); }
+  else if (k === "intro") { intro(); }
+  else if (k === "refill") { S.reserve = S.cap; save(); addSys(O + "OPERATOR OVERRIDE. reserve restored to " + S.cap + " J.\nthis is the cheat. after the collapse there is no button for this."); }
+  else if (k === "journal") { if (window.GAME) GAME.journal(); }
+  else if (k === "newgame") { if (window.GAME) GAME.newGame(); }
+  else if (k === "wipe") { S.ledger = []; S.reserve = S.cap; save(); addSys("ledger wiped. reserve full."); }
+  else addSys("unknown command. /help");
+}
+$("q").addEventListener("keydown", e => {
+  if (e.key !== "Enter") return; const v = $("q").value.trim(); if (!v) return;
+  $("q").value = ""; $("qCost").textContent = "type a question . /help for commands";
+  if (GAMEMODE() && GAME.keyFor && GAME.keyFor()) { GAME.tryKey(v); return; }
+  v.startsWith("/") ? command(v) : ask(v);
+});
+
+/* ---------------------------------------------------------------- the crank */
+const crankOn = () => { cranking = true; $("crank").classList.add("on"); audio(); };
+const crankOff = () => { cranking = false; $("crank").classList.remove("on"); };
+$("crank").addEventListener("pointerdown", crankOn);
+addEventListener("pointerup", crankOff);
+addEventListener("keydown", e => { if (e.key === "Alt") { e.preventDefault(); crankOn(); } });
+addEventListener("keyup", e => { if (e.key === "Alt") crankOff(); });
+addEventListener("blur", crankOff);
+
+/* =====================================================================
+   THE FILM . an opening in five parts. lines marked with a diamond are read live.
+   ===================================================================== */
+const stage = $("stage"), boot = $("boot");
+let run = 0, t0 = 0;
+const SPEED = P.has("fast") ? .5 : 1;   // ?fast plays the opening at half length
+const HAS3D = () => document.body.classList.contains("scene");
+async function card(id, lines, hold = 2600, chapter, low) {
+  if (id !== run) throw 0;
+  stage.className = low ? "low" : "";
+  stage.innerHTML = (chapter ? `<div class="chapter">${chapter}</div>` : "") + `<div class="card">${lines}</div>`;
+  const c = stage.querySelector(".card"); await sleep(60); c.classList.add("in"); await sleep(hold * SPEED); if (id !== run) throw 0; c.classList.remove("in"); await sleep(1100 * SPEED);
+}
+async function type(id, el, text, speed = 26) {
+  for (const ch of text) { if (id !== run) throw 0; el.textContent += ch; if (ch !== " ") tick(.03); await sleep((speed + Math.random() * speed * .6) * SPEED); }
+}
+function scene(o) { if (!window.SCENE) return; Object.assign(SCENE.target, o.t || {}); if (o.pose) SCENE.pose = o.pose; if (o.speed) SCENE.speed = o.speed; }
+function crtOn() {   // the thunk, then the 15.7 kHz whine every crt ever made
+  if (!AC || !soundOn) return; const t = AC.currentTime;
+  const o = AC.createOscillator(), g = AC.createGain(); o.frequency.setValueAtTime(90, t); o.frequency.exponentialRampToValueAtTime(30, t + .5); g.gain.setValueAtTime(.25, t); g.gain.exponentialRampToValueAtTime(.001, t + .6); o.connect(g); g.connect(AC.destination); o.start(t); o.stop(t + .7);
+  const w = AC.createOscillator(), wg = AC.createGain(); w.frequency.value = 15734; wg.gain.value = 0; wg.gain.linearRampToValueAtTime(.006, t + 1); w.connect(wg); wg.connect(AC.destination); w.start(t);
+  tick(.2);
+}
+let introOn = false, introDone = null;
+// the opening. five pages, read at your own pace: click, space or the right arrow for next, the left arrow for back, esc to skip
+const STORY = [
+  ["2030s", "In the 2030s a handful of tech companies bought up the libraries, scanned every book to train their AI, and then pulped the paper, so that every answer would have to come from them."],
+  ["2041", "In 2041 the government handed the running of the country to their merged AI, called BABEL. Printing a book without a licence, or running an AI of your own, became a crime."],
+  ["2047", "In the winter of 2047 the power grid collapsed. BABEL lost its key servers, and every licensed AI locked itself for good. The books were already gone."],
+  ["2073", "It is now 2073, and most of what people knew is lost. The only answers left are in a few small AI models that run offline on scrap, hidden before the ban. People call them libraries. They are worth more than food, and people are killing each other over them."],
+  ["", "You strip copper from the dead data centers in the polder. Today, on the roof of NL-04, the glass gives way."],
+];
+function lockPointer() { if (GAMEMODE() && document.body.requestPointerLock) { try { const r = document.body.requestPointerLock(); if (r && r.catch) r.catch(() => {}); } catch (x) {} } }
+async function intro() {
+  const id = ++run; t0 = performance.now(); introOn = true;
+  $("intro").classList.remove("gone", "clear"); $("term").classList.remove("on"); boot.classList.remove("on"); boot.innerHTML = ""; $("nav").style.display = "none"; $("slug").textContent = "";
+  if (window.SCENE && SCENE.ok && HAS3D()) { SCENE.start("far"); Object.assign(SCENE.s, {screen: 0, exposure: 0, bulb: 0}); scene({t: {screen: 0, exposure: 0, bulb: 0, sun: 0}, speed: .1}); }
+  stage.className = "";
+  stage.innerHTML = `<div class="wake">${GAMEMODE() ? '<div class="babel">THE LIBRARY<br>OF BABEL</div>' : ""}<div style="font-size:15px;letter-spacing:.3em">${GAMEMODE() ? "CLICK TO BEGIN" : "PRESS ANY KEY"}<span class="blink">_</span></div></div>`;
+  await new Promise(res => { const go = () => { removeEventListener("keydown", go); removeEventListener("pointerdown", go); audio(); res(); }; addEventListener("keydown", go); addEventListener("pointerdown", go); });
+  if (id !== run) return;
+  const pages = GAMEMODE() ? STORY : STORY.slice(0, 4), n = pages.length;
+  let i = 0;
+  const show = () => {
+    const [ch, t] = pages[i];
+    stage.innerHTML = `<div class="chapter">${ch || "&nbsp;"}</div><div class="card"><div style="max-width:640px;margin:0 auto">${t}</div></div>`;
+    requestAnimationFrame(() => { const c = stage.querySelector(".card"); if (c) c.classList.add("in"); });
+    $("pg").textContent = `${i + 1} / ${n}`; $("back").disabled = i === 0;
+    $("next").innerHTML = i === n - 1 ? (GAMEMODE() ? "begin &rarr;" : "wake it &rarr;") : "next &rarr;";
+  };
+  const finished = await new Promise(res => {
+    const go = d => {
+      if (id !== run) return done(false);
+      if (i + d < 0) return;
+      i += d; tick(.03);
+      if (i >= n) { lockPointer(); return done(true); }   // the last click is a real gesture, so the mouse can be captured here
+      show();
+    };
+    const key = e => {
+      if (e.key === "ArrowRight" || e.key === " " || e.key === "Enter") { e.preventDefault(); go(1); }
+      else if (e.key === "ArrowLeft" || e.key === "Backspace") { e.preventDefault(); go(-1); }
+    };
+    const click = e => { if (e.target.closest("#nav")) return; go(1); };
+    const prev = () => go(-1), next = () => go(1);
+    function done(v) { removeEventListener("keydown", key); $("intro").removeEventListener("pointerdown", click); $("back").removeEventListener("click", prev); $("next").removeEventListener("click", next); introDone = null; res(v); }
+    introDone = () => done(false);
+    addEventListener("keydown", key); $("intro").addEventListener("pointerdown", click); $("back").addEventListener("click", prev); $("next").addEventListener("click", next);
+    $("nav").style.display = ""; show();
+  });
+  $("nav").style.display = "none";
+  if (!finished || id !== run) return;
+  try {
+    if (GAMEMODE()) {
+      stage.innerHTML = ""; noiseCrash();
+      introOn = false; run++; $("intro").classList.add("gone");
+      GAME.begin(); return;
+    }
+    crtOn(); await bootCRT();
+    await new Promise(res => { const go = e => { if (e.key === "Enter" || e.type === "pointerdown") { removeEventListener("keydown", go); removeEventListener("pointerdown", go); res(); } }; addEventListener("keydown", go); addEventListener("pointerdown", go); });
+  } catch (e) { if (id !== run) return; }
+  enter();
+}
+const GAMEMODE = () => !!(window.GAME && GAME.ready());
+function noiseCrash() {   // the glass gives way
+  if (!AC || !soundOn) return; const t = AC.currentTime, len = AC.sampleRate * 2, b = AC.createBuffer(1, len, AC.sampleRate), d = b.getChannelData(0);
+  for (let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 4) * (Math.random() < .002 ? 4 : 1);
+  const s = AC.createBufferSource(), f = AC.createBiquadFilter(), g = AC.createGain(); s.buffer = b; f.type = "highpass"; f.frequency.value = 1800; g.gain.value = .5;
+  s.connect(f); f.connect(g); g.connect(AC.destination); s.start(t);
+}
+// the crt wakes: it scans the machine, then shows the title. the game calls this when you power it on
+async function bootCRT(fast) {
+  const id = run;
+  scene({t: {screen: .42}});
+  boot.innerHTML = `<div class="log" id="sc" style="font-size:15px"></div>`; boot.classList.add("on");
+  try {
+    if (!fast) {
+      const sc = $("sc");
+      const l0 = document.createElement("div"); sc.appendChild(l0); await type(id, l0, "LOADING THE MODEL FROM THE DRIVE INTO MEMORY", 16);
+      const bar = document.createElement("div"); sc.appendChild(bar);
+      for (let i = 0; i <= 40; i++) { bar.textContent = "[" + "█".repeat(i) + " ".repeat(40 - i) + "] " + pad(Math.round(i / 40 * 100), 3) + "%"; if (i % 3 === 0) tick(.02); await sleep(38 * SPEED); }
+      await Promise.all([probe(), telemetry()]);
+      const off = offline();
+      const real = [
+        ["network", live() ? (off ? "NO ROUTE OUT" : "ROUTE PRESENT . WIFI IS ON . THE STORY BREAKS") : (navigator.onLine ? "UNKNOWN . SIDECAR OFF" : "NO ROUTE OUT")],
+        ["weights", M.file || "NOT FOUND . RUN ./oracle.sh fetch"],
+        ["size", M.bytes ? bytes(M.bytes) : "n/a"],
+        ["parameters", M.params ? fmt(M.params / 1e9, 2) + " BILLION" : "n/a"],
+        ["context", M.ctx ? fmt(M.ctx) + " TOKENS" : "n/a"],
+        ["engine", M.ok ? "llama-server . 127.0.0.1" : "NOT RESPONDING"],
+        ["power", measuredW() != null ? fmt(measuredW(), 1) + " W . MEASURED" : "ESTIMATED . NO SENSOR"],
+        ["reserve", fmt(S.reserve, 0) + " J . CRANKED BY HAND"],
+        ["questions", S.ledger.length + " ASKED ON THIS MACHINE . " + S.ledger.length + " MARKS ON THE FLOOR"],
+      ];
+      await sleep(300 * SPEED);
+      for (const [k, v] of real) { const l = document.createElement("div"); sc.appendChild(l); await type(id, l, "◆ " + k.toUpperCase().padEnd(14, ".") + " ", 7); await type(id, l, v, 12); await sleep(110 * SPEED); }
+      await sleep(500 * SPEED);
+      const f = document.createElement("div"); f.style.marginTop = "18px"; sc.appendChild(f); await type(id, f, M.ok ? "LOADED. NO NETWORK. NO KEY. IT RUNS HERE OR NOWHERE." : "0 INSTANCES RESPONDING. START oracle.sh", 50); await sleep(2200 * SPEED);
+    }
+  } catch (e) {}
+  boot.innerHTML = `<div class="title">LIBRARY<br>01</div>
+    <div style="font-size:15px;margin-top:30px;color:var(--dim);text-align:center;line-height:1.8">a local AI model. open weights, one billion parameters, one 935 MB file.<br>it runs on this machine, from salvaged parts, with no network and no key.<br>it is a blurry copy of what people once wrote. it guesses, and it can be wrong.<br>every answer is paid for from the battery. when the battery is empty, it is silent.</div>
+    <div class="micro" style="text-align:center;margin-top:34px">&#9670; measured on this machine . everything else is story</div>
+    <div style="text-align:center;margin-top:30px;letter-spacing:.3em;font-size:14px">${GAMEMODE() ? "F . SIT DOWN" : "ENTER . APPROACH"}<span class="blink">_</span></div>`;
+}
+function enter() {
+  run++; introOn = false;
+  $("intro").classList.add("gone"); $("slug").textContent = ""; boot.classList.remove("on"); boot.innerHTML = "";
+  $("term").classList.add("on"); $("q").focus();
+  const el = sunEl(new Date());
+  scene({t: {exposure: 1, bulb: .62, screen: .42, sun: Math.max(.18, Math.min(1, Math.sin(el * Math.PI / 180) * 4))}, pose: "work", speed: 1.1});
+  if (window.SCENE && SCENE.on && SCENE.dist("work") > 2.5) { SCENE.snap("work"); Object.assign(SCENE.s, {exposure: 1, screen: .42, bulb: .62}); }   // a skip is a hard cut
+  if (!logEl.children.length) addSys(O + "LIBRARY 01 AWAKE. a local language model, running on this desk.\none question at a time. it remembers nothing between questions. no internet. a finite battery.\nevery answer is paid for in joules, and gets a chalk mark on the floor. /help for commands.");
+}
+function skipIntro() { probe(); if (introDone) introDone(); $("nav").style.display = "none"; if (GAMEMODE()) { lockPointer(); introOn = false; run++; $("intro").classList.add("gone"); GAME.begin(); } else enter(); }
+addEventListener("keydown", e => { if (e.key === "Escape" && introOn && $("nav").style.display !== "none") skipIntro(); });
+$("skip").addEventListener("click", skipIntro);
+
+/* ---------------------------------------------------------------- the scene follows the state of the machine */
+let crankAngle = 0, lastS = performance.now();
+function sceneTick(now) {
+  if (window.SCENE && SCENE.on) {
+    const dt = Math.min(.1, (now - lastS) / 1000); lastS = now;
+    if (cranking) crankAngle += dt * 7;
+    SCENE.s.crank = crankAngle; SCENE.s.tally = S.ledger.length;
+    if (!introOn) {
+      const on = !GAMEMODE() || GAME.powered();
+      const dry = on && document.body.classList.contains("dry");
+      const low = on && S.reserve < S.cap * .15;
+      SCENE.target.screen = !on ? 0 : dry ? .04 : busy ? .55 : .42;
+      SCENE.target.bulb = dry ? .12 : low ? .62 * (Math.random() < .08 ? .2 : 1) : .62;
+      SCENE.pose = cranking ? "far" : dry && !GAMEMODE() ? "dry" : "work"; SCENE.speed = cranking ? .9 : dry ? .45 : 1.1;   // crank and the camera shows you the handle
+    }
+    SCENE.frame(now);
+  }
+  requestAnimationFrame(sceneTick);
+}
+
+/* ---------------------------------------------------------------- boot */
+Promise.all([location.pathname, "scene.js", "game.js"].map(u => fetch(u, {cache: "no-store"}).then(r => r.text()))).then(t => { $("pPage").textContent = D + bytes(t.reduce((a, x) => a + new Blob([x]).size, 0)) + " . 3 files . 0 deps"; }).catch(() => {});
+setInterval(telemetry, 1000); telemetry(); probe();
+if (!P.has("noscene") && window.SCENE && SCENE.init($("scene"), $("screen"))) { document.body.classList.add("scene"); SCENE.start("far"); if (P.has("scale")) { SCENE.scale = +P.get("scale"); SCENE.fixed = true; } }
+requestAnimationFrame(loop); requestAnimationFrame(sceneTick);
+if (P.has("nointro")) { audio(); if (GAMEMODE()) GAME.begin(); else { enter(); if (window.SCENE) SCENE.snap(document.body.classList.contains("dry") ? "dry" : "work"); } } else intro();
+</script>
+</body>
+</html>
