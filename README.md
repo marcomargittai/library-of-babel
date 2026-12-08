@@ -1,5 +1,7 @@
 # THE LIBRARY OF BABEL
 
+![THE LIBRARY OF BABEL poster](poster/poster.png)
+
 what if we think on the ruins of big tech?
 
 A first person game about what survives. In the story, five tech companies bought and pulped the books to train one model, BABEL, which then ran the country until the grid failed and locked all of it away. Twenty six years later you fall into a dead data center and put a small, hidden, local AI back together from scrap. It runs offline, on one machine, on a battery you crank by hand. The full story is in `docs/STORY-v2.md`.
@@ -18,6 +20,7 @@ finite-oracle/
     audio/           two short radio recordings (the only audio files, everything else is generated live)
   www/               the first version, kept for comparison (ORACLE_WWW=www ./oracle.sh)
   models/            the weights live here after ./oracle.sh fetch (935 MB, not included)
+  poster/            poster (poster.png, editable index.html), teaser text (TEASER.md), five stills from the game
   docs/CONCEPT.md    concept text
   docs/PRINCIPLES.md permacomputing principles, where it holds and where it fails
   docs/STORY-v2.md   the story and the emotional curve of the submitted version

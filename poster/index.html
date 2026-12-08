@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>THE LIBRARY OF BABEL . poster</title>
+<meta name="viewport" content="width=1600">
+<style>
+  /* reference: Signalis key art and press sheets. near black, one hot accent, tiny technical labels, stills cropped like film frames */
+  :root { --pink: #ff4f7b; --line: rgba(255,255,255,.22); --dim: rgba(255,255,255,.55); --mono: ui-monospace, "SF Mono", Menlo, monospace; }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { background: #050506; }
+  body { width: 1600px; margin: 0 auto; color: #eee; font: 15px/1.6 "Helvetica Neue", Helvetica, Arial, sans-serif; }
+  .sheet { padding: 56px 64px 52px; position: relative; }
+  .micro { font: 11px/1.4 var(--mono); letter-spacing: .22em; text-transform: uppercase; color: var(--dim); }
+  .pink { color: var(--pink); }
+  .bar { display: flex; justify-content: space-between; align-items: center; padding-bottom: 14px; border-bottom: 1px solid var(--line); }
+  .bar span:nth-child(2) { flex: 1; height: 1px; margin: 0 22px; background: repeating-linear-gradient(90deg, var(--line) 0 2px, transparent 2px 10px); }
+
+  /* frames */
+  figure { position: relative; overflow: hidden; background: #000; }
+  figure img { display: block; width: 100%; height: 100%; object-fit: cover; }
+  figure::after { content: ""; position: absolute; inset: 0; box-shadow: inset 0 0 0 1px rgba(255,255,255,.14); pointer-events: none; }
+  figcaption { position: absolute; left: 16px; bottom: 14px; display: flex; gap: 12px; align-items: center; }
+  figcaption b { font: 600 11px/1 var(--mono); color: var(--pink); letter-spacing: .1em; }
+  figcaption .micro { color: rgba(255,255,255,.8); }
+  .tick { position: absolute; width: 14px; height: 14px; border-color: rgba(255,255,255,.75); border-style: solid; }
+  .tl { top: 12px; left: 12px; border-width: 1px 0 0 1px; } .tr { top: 12px; right: 12px; border-width: 1px 1px 0 0; }
+  .bl { bottom: 12px; left: 12px; border-width: 0 0 1px 1px; } .br { bottom: 12px; right: 12px; border-width: 0 1px 1px 0; }
+
+  .hero { height: 860px; margin-top: 28px; }
+  .hero img { object-position: 50% 40%; filter: contrast(1.06); }
+  .hero::before { content: ""; position: absolute; inset: 0; z-index: 1; background: linear-gradient(to top, rgba(5,5,6,.92) 0%, rgba(5,5,6,.35) 32%, transparent 55%); }
+  .title { position: absolute; z-index: 2; left: 56px; bottom: 54px; }
+  .title h1 { font-weight: 700; font-size: 128px; line-height: .86; letter-spacing: -.035em; text-transform: uppercase; }
+  .title h1 i { font-style: normal; color: var(--pink); }
+  .title p { margin-top: 26px; font-size: 22px; letter-spacing: .01em; color: #fff; }
+  .stamp { position: absolute; z-index: 2; right: 48px; bottom: 58px; text-align: right; }
+  .stamp .micro { display: block; line-height: 2; }
+  .hero .tick, .hero figcaption { z-index: 2; }
+
+  .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-top: 14px; }
+  .grid figure { aspect-ratio: 16 / 9; }
+
+  /* text */
+  .text { display: grid; grid-template-columns: 1.35fr 1fr; gap: 64px; margin-top: 46px; padding-top: 30px; border-top: 1px solid var(--line); }
+  .teaser { font-size: 21px; line-height: 1.55; color: #f2f2f2; max-width: 760px; }
+  .teaser em { font-style: normal; color: var(--pink); }
+  .why { margin-top: 22px; font-size: 15px; line-height: 1.65; color: var(--dim); max-width: 720px; }
+  .why strong { color: #eee; font-weight: 500; }
+  table { width: 100%; border-collapse: collapse; font: 12px/1 var(--mono); letter-spacing: .14em; text-transform: uppercase; }
+  td { padding: 13px 0; border-bottom: 1px solid rgba(255,255,255,.1); vertical-align: top; }
+  td:first-child { color: var(--dim); width: 44%; }
+  td:last-child { color: #fff; }
+  td.real, .real { color: var(--pink); }
+  .legend { margin-top: 14px; }
+
+  .foot { display: flex; justify-content: space-between; margin-top: 44px; padding-top: 14px; border-top: 1px solid var(--line); }
+</style>
+</head>
+<body>
+<div class="sheet">
+
+  <div class="bar micro"><span>Library 01 &nbsp;/&nbsp; NL-04 &nbsp;/&nbsp; data center shaft 3 &nbsp;/&nbsp; polder, 2073</span><span></span><span class="pink">a prologue</span></div>
+
+  <figure class="hero">
+    <img src="img/01-shaft.jpg" alt="Light falling down the shaft of a dead data center through a broken glass roof">
+    <i class="tick tl"></i><i class="tick tr"></i>
+    <div class="title">
+      <h1>The Library<br>of Babel<i>.</i></h1>
+      <p>The companies are gone. Their machine is not.</p>
+    </div>
+    <div class="stamp"><span class="micro">first person . offline . 15 to 25 min</span><span class="micro pink">&#9670; runs on a battery you crank by hand</span></div>
+  </figure>
+
+  <div class="grid">
+    <figure><img src="img/02-desk.jpg" alt="K's desk: an old monitor, an open computer frame and a hand cranked generator under a pink tube light"><i class="tick tr"></i><figcaption><b>02</b><span class="micro">K's desk</span></figcaption></figure>
+    <figure><img src="img/03-her.jpg" alt="A body lying in a patch of light under the broken roof"><i class="tick tr"></i><figcaption><b>03</b><span class="micro">she fell first</span></figcaption></figure>
+    <figure><img src="img/04-girder.jpg" alt="Looking down from a fallen girder high above the floor of the shaft"><i class="tick tr"></i><figcaption><b>04</b><span class="micro">seven metres, no rail</span></figcaption></figure>
+    <figure><img src="img/05-door.jpg" alt="A service door with hazard stripes under a pink lamp"><i class="tick tr"></i><figcaption><b>05</b><span class="micro">K's door. the only way out</span></figcaption></figure>
+  </div>
+
+  <div class="text">
+    <div>
+      <p class="teaser">In 2047 the grid failed, and BABEL, the AI that swallowed every book, locked itself away. Twenty six years later you fall through the roof of a dead data center. Someone fell before you. On the desk she never reached: a small machine that runs on a battery you crank by hand. It remembers a dead man's diary. It can be wrong, and it says so. <em>Every question makes the shaft glow. Something is flying over the roof.</em></p>
+      <p class="why"><strong>What is left when big tech dies?</strong> Not the cloud. Only what someone keeps running by hand. The AI in this game is real: an open model, running offline on this laptop, with no account, no server and no network. The story is fiction. The machine is not.</p>
+    </div>
+    <div>
+      <table>
+        <tr><td>model</td><td class="real">&#9670; OLMo 2 1B, Ai2</td></tr>
+        <tr><td>size</td><td class="real">&#9670; 935 MB, one file</td></tr>
+        <tr><td>runs on</td><td class="real">&#9670; this laptop, llama.cpp</td></tr>
+        <tr><td>network</td><td class="real">&#9670; none</td></tr>
+        <tr><td>the data center</td><td>&#9675; drawn in one shader</td></tr>
+        <tr><td>K, Ilse, the war</td><td>&#9675; story</td></tr>
+      </table>
+      <p class="micro legend"><span class="pink">&#9670;</span> real &nbsp;&nbsp; &#9675; fiction</p>
+    </div>
+  </div>
+
+  <div class="foot micro"><span>Marco Margittai &nbsp;/&nbsp; THUAS &nbsp;/&nbsp; Techno Social Encounters &nbsp;/&nbsp; 2026</span><span>github.com/marcomargittai/library-of-babel</span></div>
+
+</div>
+</body>
+</html>
